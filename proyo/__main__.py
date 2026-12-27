@@ -2,8 +2,9 @@ import json
 import shutil
 from argparse import ArgumentParser
 from os import listdir, makedirs, getcwd, chdir
-from os.path import join, dirname, isfile, exists, realpath
+from os.path import join, dirname, isfile, isdir, exists, realpath, expanduser
 from subprocess import call, check_output, CalledProcessError
+from tempfile import TemporaryDirectory
 
 from proyo.misc import root_dir, generate_alternate_help, arrange_tree, map_tree, collect_leaves
 from proyo.proyo import Proyo
@@ -22,6 +23,24 @@ def load_macros(folder):
 def main():
     templates = join(root_dir, 'templates')
     macros = load_macros(join(root_dir, 'macros'))
+    local = expanduser('~/.local/proyo')
+    local_macros = join(local, 'macros')
+    local_templates = join(local, 'templates')
+    if isdir(local_macros):
+        macros.update(load_macros(local_macros))
+
+    if not isdir(local_templates):
+        return generate(templates, macros)
+
+    # Keep the merged tree available through parsing, generation and post-run hooks.
+    with TemporaryDirectory() as tmp:
+        merged = join(tmp, 'templates')
+        shutil.copytree(templates, merged)
+        shutil.copytree(local_templates, merged, dirs_exist_ok=True)
+        return generate(merged, macros)
+
+
+def generate(templates, macros):
     cur_dir = getcwd()
 
     parser = ArgumentParser()

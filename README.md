@@ -32,6 +32,17 @@ View what templates are available:
 proyo -h
 ```
 
+## Local overrides
+
+Place files under `~/.local/proyo/templates/` using the same relative paths
+as the bundled templates. For example, `~/.local/proyo/templates/create/README.md`
+replaces the shared README template. Other bundled files remain available,
+and you can add new files and subdirectories.
+
+Files in `~/.local/proyo/macros/` replace bundled macros by filename.
+Only install overrides you trust. Templates and macros can execute Python
+and shell commands.
+
 ## Installation
 
 Install via pip:
